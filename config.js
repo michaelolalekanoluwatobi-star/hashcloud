@@ -1,3 +1,2 @@
-// PUBLIC values only. Paste your Supabase Project URL and anon (public) key here.
-// NEVER paste the service_role key here.
-window.HC_CONFIG={url:"https://YOUR-PROJECT.supabase.co",anonKey:"YOUR-ANON-PUBLIC-KEY"};
+// PUBLIC values only (safe in the browser). Never put the service_role / secret key here.
+window.HC_CONFIG={url:"https://gamdowvgzaprohvnrugp.supabase.co",anonKey:"sb_publishable_SDuyNJZKr1i0-d2bEXnhpQ_G7eKBDmC"};

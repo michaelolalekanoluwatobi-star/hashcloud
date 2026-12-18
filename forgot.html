@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#03060f"><title>Reset password | Hashcloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet"><style>
+:root{--ink:#03060f;--c:#19d3ff;--n:#2f7bff;--gold:#f5b942;--t:#cbd5e1;--m:#94a3b8;--line:rgba(120,190,255,.22);--r:16px;--f:Inter,system-ui,sans-serif;--d:Sora,Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.2rem;background:var(--ink) radial-gradient(900px 500px at 80% -10%,rgba(47,123,255,.28),transparent) no-repeat fixed;color:var(--t);font:16px/1.6 var(--f)}
+a{color:var(--c);text-decoration:none}h1{font:700 1.6rem var(--d);color:#fff;margin:0 0 .3rem}.brand{display:flex;align-items:center;gap:.5rem;font:700 1.1rem var(--d);color:#fff;margin:1rem 0 1.5rem}.brand b{color:var(--c)}.lg{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(25,211,255,.55))}
+.box{width:100%;max-width:440px;padding:1.8rem;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.sub{color:var(--m);margin:0 0 1.2rem;font-size:.9rem}
+label{display:block;margin-bottom:1rem;font-size:.85rem}input[type=text],input[type=email],input[type=password]{width:100%;min-height:46px;margin-top:.35rem;padding:0 1rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit}input:focus{outline:2px solid var(--c);outline-offset:1px}
+.ck{display:flex;gap:.6rem;align-items:flex-start}.ck input{margin-top:.3rem}.err{display:block;color:#f87171;font-size:.78rem;min-height:1.1em}
+button.btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 .95rem var(--f);color:#03060f;background:linear-gradient(135deg,#19d3ff,#2f7bff);cursor:pointer;box-shadow:0 0 28px -6px rgba(25,211,255,.5)}button.btn:hover{filter:brightness(1.1)}button.btn[disabled]{opacity:.5;cursor:not-allowed}
+.msg{margin:1rem 0 0;padding:.8rem 1rem;border-radius:12px;font-size:.85rem;display:none}.msg.show{display:block}.msg.bad{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fca5a5}.msg.ok{background:rgba(25,211,255,.1);border:1px solid var(--line);color:#bff3ff}
+.swap{text-align:center;font-size:.85rem;margin:1.2rem 0 0}.row{display:flex;justify-content:flex-end;margin:-.4rem 0 1rem;font-size:.82rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><a class="brand" href="index.html"><svg class="lg" viewBox="0 0 48 48" fill="none" aria-hidden="true"><defs><linearGradient id="g" x1="4" y1="6" x2="44" y2="40"><stop stop-color="#19D3FF"/><stop offset="1" stop-color="#2F7BFF"/></linearGradient></defs><path d="M14 36a9 9 0 0 1-1-17.9A11 11 0 0 1 34 15a10 10 0 0 1 1 21z" stroke="url(#g)" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 17l-3 16M29 17l-3 16M15 22h17M14 28h17" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 38c10 6 28 4 38-8" stroke="#F5B942" stroke-width="2.4" stroke-linecap="round"/></svg> HASH<b>CLOUD</b></a><form class="box" id="f" novalidate><h1 id="h">Reset your password</h1><p class="sub" id="s">Enter your email and we will send a reset link.</p>
+<div id="a"><label>Email address<input type="email" name="email" autocomplete="email"><span class="err" data-for="email"></span></label></div>
+<div id="b" hidden><label>New password<input type="password" name="password" autocomplete="new-password"><span class="err" data-for="password"></span></label></div>
+<button class="btn" type="submit" id="go">Send reset link</button><p class="swap"><a href="login.html">Back to sign in</a></p><p class="msg" id="m" role="status"></p></form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
+const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,location.href).href;
+function show(t,k){msg.textContent=t;msg.className="msg show "+(k||"bad")}function fe(x){document.querySelectorAll(".err").forEach(n=>n.textContent=x[n.dataset.for]||"");return !Object.keys(x).length}
+const C=window.HC_CONFIG,ready=C&&!C.url.includes("YOUR-PROJECT")&&window.supabase,sb=ready?supabase.createClient(C.url,C.anonKey):null;
+if(!ready){show("Setup required: add your Supabase URL and public key to config.js.");btn.disabled=true}
+const val=()=>Object.fromEntries(new FormData($("#f")));const em=v=>/^\S+@\S+\.\S+$/.test(v);
+function busy(b,t){btn.disabled=b;btn.textContent=b?"Please wait...":t}
+
+let rec=false;if(ready)sb.auth.onAuthStateChange((ev)=>{if(ev==="PASSWORD_RECOVERY"){rec=true;$("#a").hidden=true;$("#b").hidden=false;$("#h").textContent="Choose a new password";$("#s").textContent="Use at least 8 characters.";$("#go").textContent="Save new password"}});
+$("#f").addEventListener("submit",async e=>{e.preventDefault();if(!ready)return;const v=val(),x={};
+if(rec){if((v.password||"").length<8)x.password="Use at least 8 characters.";if(!fe(x))return;busy(true);
+const {error}=await sb.auth.updateUser({password:v.password});busy(false,"Save new password");if(error)return show(error.message);
+msg.className="msg show ok";msg.textContent="Password updated. Redirecting...";setTimeout(()=>location.replace("app.html"),1200);return}
+if(!em(v.email))x.email="Enter a valid email address.";if(!fe(x))return;busy(true);
+const {error}=await sb.auth.resetPasswordForEmail(v.email.trim(),{redirectTo:url("forgot.html")});busy(false,"Send reset link");
+if(error)return show(error.message);msg.className="msg show ok";msg.textContent="If that email has an account, a reset link is on its way."});
+</script></body></html>

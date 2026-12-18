@@ -1,0 +1,4 @@
+.auth{max-width:440px;margin:3rem auto;padding:2rem}.auth h1{font-size:1.6rem;margin-bottom:1.2rem}.auth label.f{display:block;margin-bottom:1rem;font-size:.85rem}
+.auth input[type=text],.auth input[type=email],.auth input[type=password]{width:100%;margin-top:.35rem;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit}
+.auth .err{color:#f87171;font-size:.75rem;min-height:1em;display:block}.auth .row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:1rem}.auth .btn{width:100%}
+.note{margin-top:1rem;font-size:.8rem;color:var(--gold)}.swap{text-align:center;font-size:.85rem;margin-top:1.2rem}.swap a{color:var(--cyan)}

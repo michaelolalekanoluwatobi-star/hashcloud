@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#03060f"><title>Sign in | Hashcloud</title>
+<!doctype html><html lang="en"><head><script>if(/github\.io$/.test(location.hostname)){location.replace("https://hashcloud.pages.dev/"+location.pathname.split("/").pop()+location.search+location.hash)}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#03060f"><title>Sign in | Hashcloud</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet"><style>
 :root{--ink:#03060f;--c:#19d3ff;--n:#2f7bff;--gold:#f5b942;--t:#cbd5e1;--m:#94a3b8;--line:rgba(120,190,255,.22);--r:16px;--f:Inter,system-ui,sans-serif;--d:Sora,Inter,system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:1.2rem;background:var(--ink) radial-gradient(900px 500px at 80% -10%,rgba(47,123,255,.28),transparent) no-repeat fixed;color:var(--t);font:16px/1.6 var(--f)}
@@ -16,7 +16,7 @@ button.btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 .95r
 <div class="row"><a href="forgot.html">Forgot password?</a></div>
 <button class="btn" type="submit">Sign in</button><p class="swap">New to Hashcloud? <a href="signup.html">Create account</a></p><p class="msg" id="m" role="status"></p></form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
-const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,location.href).href;
+const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,(window.HC_CONFIG&&HC_CONFIG.siteUrl)||location.href).href;
 function show(t,k){msg.textContent=t;msg.className="msg show "+(k||"bad")}function fe(x){document.querySelectorAll(".err").forEach(n=>n.textContent=x[n.dataset.for]||"");return !Object.keys(x).length}
 const C=window.HC_CONFIG,ready=C&&!C.url.includes("YOUR-PROJECT")&&window.supabase,sb=ready?supabase.createClient(C.url,C.anonKey):null;
 if(!ready){show("Setup required: add your Supabase URL and public key to config.js.");btn.disabled=true}

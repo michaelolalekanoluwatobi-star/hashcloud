@@ -1,5 +1,60 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Log in | Hashcloud</title><meta name="description" content="Hashcloud: mine HashCoin, earn rewards, invite friends and compete.">
-<link rel="icon" href="assets/logos/logo.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/main.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/responsive.css"></head><body data-page="none"><div id="site-header"></div><main>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSI0IiB5MT0iNiIgeDI9IjQ0IiB5Mj0iNDAiPjxzdG9wIHN0b3AtY29sb3I9IiMxOUQzRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMTQgMzZhOSA5IDAgMCAxLTEtMTcuOUExMSAxMSAwIDAgMSAzNCAxNWExMCAxMCAwIDAgMSAxIDIxeiIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMCAxN2wtMyAxNk0yOSAxN2wtMyAxNk0xNSAyMmgxN00xNCAyOGgxNyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTYgMzhjMTAgNiAyOCA0IDM4LTgiIHN0cm9rZT0iI0Y1Qjk0MiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo="><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>/* Hashcloud design system: tokens, base, components */
+:root{--ink:#03060f;--cyan:#19d3ff;--neon:#2f7bff;--gold:#f5b942;--text:#cbd5e1;--muted:#94a3b8;--line:rgba(120,190,255,.22);--r:16px;--s2:1rem;--s4:3rem;--font:"Inter",system-ui,sans-serif;--display:"Sora","Inter",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ink) radial-gradient(900px 500px at 80% -10%,rgba(47,123,255,.28),transparent) no-repeat;color:var(--text);font:16px/1.6 var(--font)}
+a{color:inherit;text-decoration:none}h1,h2,h3{font-family:var(--display);color:#fff;line-height:1.15;margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--s2)}
+.glass{border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.75rem 1.25rem;border-radius:12px;font-weight:600;font-size:.9rem;border:1px solid var(--line);color:#fff;background:rgba(255,255,255,.06);cursor:pointer;transition:filter .2s,background .2s}
+.btn:hover{background:rgba(255,255,255,.12)}.btn.primary{background:var(--cyan);color:var(--ink);border-color:transparent;box-shadow:0 0 28px -6px rgba(25,211,255,.5)}.btn.primary:hover{filter:brightness(1.1)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+header.top{position:sticky;top:0;z-index:20;padding:.75rem var(--s2)}
+.nav{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:.7rem 1rem}
+.brand{display:flex;align-items:center;gap:.5rem;font:700 1.1rem var(--display);color:#fff}.brand b{color:var(--cyan)}.brand img{width:34px;height:34px}
+.links{display:flex;gap:1.6rem;font-size:.9rem}.links a:hover,.links a.on{color:var(--cyan)}.acts{display:flex;gap:.5rem;align-items:center}.menu{display:none}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:var(--s4);align-items:center;padding:5rem 0 2rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem)}.hero p{max-width:30rem;margin:1.2rem 0 2rem}.pill{display:inline-block;padding:.25rem 1rem;font-size:.75rem;color:var(--cyan);margin-bottom:1rem}.cta{display:flex;gap:.75rem;flex-wrap:wrap}
+.meter{padding:2rem;text-align:center;box-shadow:0 0 60px -20px rgba(47,123,255,.6)}.meter strong{display:block;font:700 3rem var(--display);color:#fff}.meter em{color:var(--gold);font-style:normal}.meter small{display:block;margin-top:1rem;color:var(--muted)}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.card{padding:1.4rem}.card h3{font-size:1.05rem;margin-bottom:.5rem}.card p{margin:0;font-size:.9rem;color:var(--muted)}
+section{padding:3rem 0}.price{font:700 2rem var(--display);color:var(--cyan);margin:.5rem 0}.hp{color:var(--gold);font-size:.85rem}.card ul{padding-left:1.1rem;margin:1rem 0;font-size:.9rem}
+details{padding:1rem 1.2rem;margin-bottom:.7rem}summary{cursor:pointer;color:#fff;font-weight:600}details p{color:var(--muted);margin:.6rem 0 0;font-size:.9rem}
+footer.foot{padding:var(--s2)}.foot .glass{max-width:1120px;margin:3rem auto 0;padding:1.5rem;display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap}.foot p{margin:0;font-size:.75rem;color:var(--muted);max-width:32rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.auth{max-width:440px;margin:3rem auto;padding:2rem}.auth h1{font-size:1.6rem;margin-bottom:1.2rem}.auth label.f{display:block;margin-bottom:1rem;font-size:.85rem}
+.auth input[type=text],.auth input[type=email],.auth input[type=password]{width:100%;margin-top:.35rem;padding:.8rem 1rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit}
+.auth .err{color:#f87171;font-size:.75rem;min-height:1em;display:block}.auth .row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:1rem}.auth .btn{width:100%}
+.note{margin-top:1rem;font-size:.8rem;color:var(--gold)}.swap{text-align:center;font-size:.85rem;margin-top:1.2rem}.swap a{color:var(--cyan)}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:3rem}.links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;padding:1rem;background:rgba(3,6,15,.95);border:1px solid var(--line);border-radius:var(--r);margin-top:.5rem}.links.open{display:flex}.menu{display:inline-flex}.acts .hide-sm{display:none}.nav{position:relative}}
+</style></head><body data-page="none"><div id="site-header"></div><main>
 <form id="auth-form" data-mode="login" class="auth glass" novalidate><h1>Welcome back</h1><label class="f">Email address<input type="email" name="email" autocomplete="email"><span class="err" data-for="email"></span></label><label class="f">Password<input type="password" name="password" autocomplete="current-password"><span class="err" data-for="password"></span></label><div class="row"><label><input type="checkbox" name="remember"> Remember me</label><a href="#" style="color:var(--cyan)">Forgot password?</a></div><button class="btn primary" type="submit">Log in</button><p class="note" id="note" role="status"></p><p class="swap">New to Hashcloud? <a href="signup.html">Sign up</a></p></form>
-</main><div id="site-footer"></div><script type="module" src="js/main.js"></script><script src="js/auth.js"></script></body></html>
+</main><div id="site-footer"></div><script>// DRAFT plan data for display only. Real pricing/benefits will come from Supabase (membership_plans) and be admin-managed.
+const PLANS=[
+{name:"Free Cloud",usd:0,hp:1,features:["Basic HashMine access","Daily check-in","HashConnect referral link"]},
+{name:"Starter Cloud",usd:5,hp:2,features:["Higher HashPower","Longer mining sessions","HashArena entry"]},
+{name:"Bronze Cloud",usd:15,hp:4,features:["Everything in Starter","Priority task access","Bronze badge"]},
+{name:"Silver Cloud",usd:30,hp:8,features:["Everything in Bronze","Sponsored activities","Silver badge"]},
+{name:"Gold Cloud",usd:60,hp:16,features:["Everything in Silver","Bigger weekly challenges","Gold badge"]},
+{name:"Diamond Cloud",usd:100,hp:32,features:["Everything in Gold","Highest HashPower tier","Diamond badge"]}];
+// Shared header/footer, mobile menu, and membership plan rendering.
+
+const page=document.body.dataset.page||"";
+const L=[["index.html","Home","home"],["membership.html","Membership","membership"],["index.html#features","Features",""],["index.html#faq","FAQ",""]];
+document.getElementById("site-header").innerHTML=`<header class="top"><nav class="nav glass" aria-label="Main"><a class="brand" href="index.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSI0IiB5MT0iNiIgeDI9IjQ0IiB5Mj0iNDAiPjxzdG9wIHN0b3AtY29sb3I9IiMxOUQzRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMTQgMzZhOSA5IDAgMCAxLTEtMTcuOUExMSAxMSAwIDAgMSAzNCAxNWExMCAxMCAwIDAgMSAxIDIxeiIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMCAxN2wtMyAxNk0yOSAxN2wtMyAxNk0xNSAyMmgxN00xNCAyOGgxNyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTYgMzhjMTAgNiAyOCA0IDM4LTgiIHN0cm9rZT0iI0Y1Qjk0MiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" alt=""/>HASH<b>CLOUD</b></a>
+<div class="links" id="links">${L.map(([h,t,p])=>`<a href="${h}" class="${p===page?"on":""}">${t}</a>`).join("")}</div>
+<div class="acts"><a class="btn hide-sm" href="login.html">Log in</a><a class="btn primary" href="signup.html">Sign up</a><button class="btn menu" id="menu" aria-label="Menu" aria-expanded="false">Menu</button></div></nav></header>`;
+document.getElementById("site-footer").innerHTML=`<footer class="foot"><div class="glass"><a class="brand" href="index.html"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4IiBmaWxsPSJub25lIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSI0IiB5MT0iNiIgeDI9IjQ0IiB5Mj0iNDAiPjxzdG9wIHN0b3AtY29sb3I9IiMxOUQzRkYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyRjdCRkYiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cGF0aCBkPSJNMTQgMzZhOSA5IDAgMCAxLTEtMTcuOUExMSAxMSAwIDAgMSAzNCAxNWExMCAxMCAwIDAgMSAxIDIxeiIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMCAxN2wtMyAxNk0yOSAxN2wtMyAxNk0xNSAyMmgxN00xNCAyOGgxNyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTYgMzhjMTAgNiAyOCA0IDM4LTgiIHN0cm9rZT0iI0Y1Qjk0MiIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPgo=" alt=""/>HASH<b>CLOUD</b></a><p>HashCoin is an internal platform unit, not a cryptocurrency, and has no guaranteed cash value. Memberships are not investments and do not promise returns.</p><p>© ${new Date().getFullYear()} Hashcloud</p></div></footer>`;
+const m=document.getElementById("menu");m.addEventListener("click",()=>{const o=document.getElementById("links").classList.toggle("open");m.setAttribute("aria-expanded",o)});
+const el=document.getElementById("plans");
+if(el)el.innerHTML=PLANS.map(p=>`<article class="card glass"><h3>${p.name}</h3><div class="price">$${p.usd}</div><div class="hp">${p.hp} HP</div><ul>${p.features.map(f=>`<li>${f}</li>`).join("")}</ul><a class="btn ${p.usd?"primary":""}" href="signup.html">${p.usd?"Sign up to upgrade":"Start free"}</a></article>`).join("");
+</script><script>// Client-side validation only. Supabase Auth is connected in Phase 2; nothing is sent anywhere yet.
+const f=document.getElementById("auth-form"),s=f.dataset.mode==="signup";
+f.addEventListener("submit",e=>{e.preventDefault();const d=new FormData(f),v=k=>String(d.get(k)||""),x={};
+if(s&&v("name").trim().length<2)x.name="Enter your full name.";
+if(!/^\S+@\S+\.\S+$/.test(v("email")))x.email="Enter a valid email address.";
+if(v("password").length<8)x.password="Use at least 8 characters.";
+if(s&&v("password")!==v("confirm"))x.confirm="Passwords do not match.";
+if(s&&!d.get("terms"))x.terms="Accept the terms to continue.";
+f.querySelectorAll(".err").forEach(n=>n.textContent=x[n.dataset.for]||"");
+document.getElementById("note").textContent=Object.keys(x).length?"":"Form is valid, but sign-in is not connected yet (Phase 2). Nothing was submitted."});
+</script></body></html>

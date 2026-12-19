@@ -14,7 +14,7 @@ button.btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 .95r
 <label>Email address<input type="email" name="email" autocomplete="email"><span class="err" data-for="email"></span></label>
 <label>Password<input type="password" name="password" autocomplete="current-password"><span class="err" data-for="password"></span></label>
 <div class="row"><a href="forgot.html">Forgot password?</a></div>
-<button class="btn" type="submit">Sign in</button><p class="swap">New to Hashcloud? <a href="signup.html">Create account</a></p><p class="msg" id="m" role="status"></p></form>
+<button class="btn" type="submit">Sign in</button><p class="swap">New to Hashcloud? <a href="signup.html">Create account</a></p><p class="msg" id="m" role="status"></p><p class="swap" style="margin-top:.8rem">Need help? <a href="mailto:support@hashcloud.com">support@hashcloud.com</a></p></form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
 const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,(window.HC_CONFIG&&HC_CONFIG.siteUrl)||location.href).href;
 function show(t,k){msg.textContent=t;msg.className="msg show "+(k||"bad")}function fe(x){document.querySelectorAll(".err").forEach(n=>n.textContent=x[n.dataset.for]||"");return !Object.keys(x).length}

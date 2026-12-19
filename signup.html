@@ -17,7 +17,7 @@ button.btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 .95r
 <label>Confirm password<input type="password" name="confirm" autocomplete="new-password"><span class="err" data-for="confirm"></span></label>
 <label>Referral code (optional)<input type="text" name="ref" id="ref" autocomplete="off"></label>
 <label class="ck"><input type="checkbox" name="terms"><span>I agree to the Terms and Privacy Policy.<span class="err" data-for="terms"></span></span></label>
-<button class="btn" type="submit">Create account</button><p class="swap">Already have an account? <a href="login.html">Sign in</a></p><p class="msg" id="m" role="status"></p></form>
+<button class="btn" type="submit">Create account</button><p class="swap">Already have an account? <a href="login.html">Sign in</a></p><p class="msg" id="m" role="status"></p><p class="swap" style="margin-top:.8rem">Need help? <a href="mailto:support@hashcloud.com">support@hashcloud.com</a></p></form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
 const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,(window.HC_CONFIG&&HC_CONFIG.siteUrl)||location.href).href;
 function show(t,k){msg.textContent=t;msg.className="msg show "+(k||"bad")}function fe(x){document.querySelectorAll(".err").forEach(n=>n.textContent=x[n.dataset.for]||"");return !Object.keys(x).length}

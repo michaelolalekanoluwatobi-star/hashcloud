@@ -1,4 +1,5 @@
-// Starts a membership payment. Runs on Supabase's servers: the Paystack secret key never reaches the browser.
+// Called when the member returns from Paystack. Asks Paystack directly whether the payment succeeded, then settles it.
+// The browser's "success" is never trusted: only Paystack's own answer counts.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 const SITE = Deno.env.get("SITE_URL") ?? "https://hashcloud.pages.dev";
 const cors = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -11,27 +12,20 @@ Deno.serve(async (req) => {
     const uc = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
     const { data: { user } } = await uc.auth.getUser();
     if (!user) return json({ error: "not_signed_in" }, 401);
-    const { plan_id } = await req.json();
+    const { reference } = await req.json();
     const db = createClient(url, svc);
-    const { data: cfg } = await db.from("payment_config").select("*").eq("id", 1).single();
-    if (!cfg?.enabled) return json({ error: "payments_closed" }, 403);
-    const { data: price } = await db.from("membership_plan_prices").select("amount_minor,currency,is_active").eq("plan_id", plan_id).eq("currency", cfg.charge_currency).maybeSingle();
-    if (!price || !price.is_active) return json({ error: "price_not_set" }, 400);
-    const { data: tgt } = await db.from("membership_plans").select("sort_order,is_active").eq("id", plan_id).maybeSingle();
-    if (!tgt || !tgt.is_active) return json({ error: "plan_unavailable" }, 400);
-    const { data: cur } = await db.from("memberships").select("membership_plans(sort_order)").eq("user_id", user.id).eq("status", "active").maybeSingle();
-    // deno-lint-ignore no-explicit-any
-    const curOrder = (cur as any)?.membership_plans?.sort_order ?? 0;
-    if (curOrder >= tgt.sort_order) return json({ error: "not_an_upgrade" }, 400);
-    const reference = "HC-" + crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase();
-    const { error: ie } = await db.from("payments").insert({ user_id: user.id, plan_id, reference, currency: price.currency, amount_minor: price.amount_minor });
-    if (ie) return json({ error: "could_not_start" }, 500);
-    const r = await fetch("https://api.paystack.co/transaction/initialize", {
-      method: "POST", headers: { Authorization: `Bearer ${psk}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: user.email, amount: price.amount_minor, currency: price.currency, reference, callback_url: SITE + "/app.html", metadata: { user_id: user.id, plan_id } }),
-    });
+    const { data: pay } = await db.from("payments").select("reference").eq("reference", reference).eq("user_id", user.id).maybeSingle();
+    if (!pay) return json({ error: "unknown_reference" }, 404);
+    const r = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${psk}` } });
     const j = await r.json();
-    if (!j.status) return json({ error: "provider_error" }, 502);
-    return json({ authorization_url: j.data.authorization_url, reference });
+    if (!j.status) return json({ result: "verify_failed" }, 502);
+    const d = j.data;
+    if (d.status === "success") {
+      const { data, error } = await db.rpc("settle_payment", { p_reference: reference, p_amount_minor: d.amount, p_currency: d.currency, p_payload: d });
+      if (error) { console.error(error); return json({ error: "server_error" }, 500); }
+      return json({ result: data });
+    }
+    if (["failed", "abandoned", "reversed"].includes(d.status)) { await db.rpc("mark_payment_failed", { p_reference: reference, p_payload: d }); return json({ result: "failed" }); }
+    return json({ result: "pending" });
   } catch (e) { console.error(e); return json({ error: "server_error" }, 500); }
 });

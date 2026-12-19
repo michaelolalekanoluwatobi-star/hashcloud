@@ -174,7 +174,7 @@ e.innerHTML=data.map(p=>{const pr=S.pp.find(x=>x.plan_id===p.id&&x.currency===cc
 return `<div class="glass plan ${isCur?"cur":""}"><div><b>${esc(p.name)}</b><small>${S.cfg&&S.cfg.enabled?fmt(p.hash_power,p.hash_power%1?2:0)+" HP":"HashPower set at launch"}</small></div><div style="text-align:right"><b>$${fmt(p.price_usd,0)}</b>${pr?`<small style="display:block">${sym(cc)}${fmt(pr.amount_minor/100)}</small>`:""}${isCur?'<small style="color:var(--c)">Current</small>':p.sort_order<cs?"":can?`<button class="pill p" data-buy="${p.id}" style="margin-top:.3rem">Upgrade</button>`:`<button class="pill" disabled style="margin-top:.3rem">${on?"Not available":"Payments not open yet"}</button>`}</div></div>`}).join("");
 e.querySelectorAll("[data-buy]").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Opening Paystack...";const {data:r,error:er}=await sb.functions.invoke("paystack-init",{body:{plan_id:+b.dataset.buy}});
 if(er||!r||!r.authorization_url){let m="Could not start the payment.";try{const j=await er.context.json();m={payments_closed:"Payments are not open yet.",price_not_set:"This package has no price yet.",not_an_upgrade:"You can only upgrade to a higher package.",payments_not_configured:"Payments are not set up yet."}[j.error]||m}catch(x){}toast(m);b.disabled=false;b.textContent="Upgrade";return}
-location.href=r.authorization_url})})}
+location.href=r.authorization_url})})
 }
 function route(){const raw=location.hash.replace("#/","").split("?")[0],k=V[raw]?raw:"overview";document.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===k));$("#mo").classList.toggle("on",MORE.some(r=>r[0]===k)||k==="notifications");sheet(false);
 $("#view").innerHTML=`<div class="fade">${V[k]()}</div>`;after(k);scrollTo(0,0)}

@@ -3,9 +3,6 @@
 -- enforcement of two-step verification (TOTP) for staff accounts that have it switched on.
 
 -- Safety check: stops with a clear message if an earlier migration has not been applied.
--- Safety check: stops with a clear message if an earlier migration has not been applied.
-select public.hc_require_migration('014');
-
 select public.hc_require_migration('014');
 
 -- ===== 1. Two-step verification helpers =====

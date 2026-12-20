@@ -1,5 +1,8 @@
 -- 005_hashcoin_ledger.sql | Run AFTER 004. Safe to re-run.
 -- Append-only HashCoin ledger. Rows can never be edited or deleted; corrections are new reversing rows.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('005');
+
 create table if not exists public.hashcoin_ledger (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles(id) on delete restrict,
@@ -46,3 +49,6 @@ begin
   return s;
 end $$;
 revoke all on function public.stop_mining() from public, anon; grant execute on function public.stop_mining() to authenticated;
+
+-- Record that this migration finished.
+select public.hc_record_migration('005','005_hashcoin_ledger.sql');

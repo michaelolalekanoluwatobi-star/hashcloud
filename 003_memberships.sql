@@ -1,5 +1,8 @@
 -- 003_memberships.sql  | Run AFTER 001 and 002. Safe to re-run. Does not delete data.
 -- Creates membership plans and each user's membership. Every user gets Free Cloud automatically.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('003');
+
 create table if not exists public.membership_plans (
   id smallint primary key, name text not null unique,
   price_usd numeric(10,2) not null check (price_usd >= 0),
@@ -45,3 +48,6 @@ create or replace function public.my_referral_count() returns integer
 language sql stable security definer set search_path = public as $$
   select count(*)::int from public.profiles where referred_by = auth.uid() $$;
 revoke all on function public.my_referral_count() from public, anon; grant execute on function public.my_referral_count() to authenticated;
+
+-- Record that this migration finished.
+select public.hc_record_migration('003','003_memberships.sql');

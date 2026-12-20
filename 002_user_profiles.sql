@@ -1,6 +1,9 @@
 -- 002_user_profiles.sql
 -- Purpose: one profile per user, created automatically at sign-up, with a unique referral code.
 -- Safe to re-run. Does not delete or overwrite existing profiles.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('002');
+
 create table if not exists public.profiles (
   id            uuid primary key references auth.users(id) on delete cascade,
   email         text not null,
@@ -50,3 +53,6 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Record that this migration finished.
+select public.hc_record_migration('002','002_user_profiles.sql');

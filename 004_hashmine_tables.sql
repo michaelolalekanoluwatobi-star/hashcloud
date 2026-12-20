@@ -1,5 +1,8 @@
 -- 004_hashmine_tables.sql | Run AFTER 003. Safe to re-run.
 -- Mining rules live in the database. Mining stays CLOSED (enabled=false, rate=0) until YOU set real values.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('004');
+
 create table if not exists public.mining_config (
   id smallint primary key check (id = 1),
   enabled boolean not null default false,
@@ -52,3 +55,6 @@ begin
   return s;
 end $$;
 revoke all on function public.start_mining() from public, anon; grant execute on function public.start_mining() to authenticated;
+
+-- Record that this migration finished.
+select public.hc_record_migration('004','004_hashmine_tables.sql');

@@ -1,6 +1,9 @@
 -- 008_rewards_referrals_arena.sql | Run AFTER 007. Safe to re-run. Does not touch existing data.
 -- Nothing is seeded: no campaigns, no competitions, referral rewards OFF. You create real ones when decided.
 
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('008');
+
 create or replace function public.display_name(p_name text) returns text language sql immutable as $$
   select coalesce(nullif(trim(split_part(coalesce(p_name,''),' ',1) || ' ' || coalesce(left(nullif(split_part(coalesce(p_name,''),' ',2),''),1) || '.', '')),''),'Member') $$;
 
@@ -146,3 +149,6 @@ do $$ declare t text; begin
     execute format('drop trigger if exists audit_%1$s on public.%1$I', t);
     execute format('create trigger audit_%1$s after insert or update or delete on public.%1$I for each row execute function public.log_config_change()', t);
   end loop; end $$;
+
+-- Record that this migration finished.
+select public.hc_record_migration('008','008_rewards_referrals_arena.sql');

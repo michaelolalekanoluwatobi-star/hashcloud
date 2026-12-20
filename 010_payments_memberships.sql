@@ -1,6 +1,9 @@
 -- 010_payments_memberships.sql | Run AFTER 009. Safe to re-run. Does not delete data.
 -- Paystack membership payments. A membership is activated ONLY by trusted server code after Paystack confirms the payment.
 -- Membership payments are revenue records. They never enter the cash ledger and never fund withdrawals.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('010');
+
 alter table public.membership_plans add column if not exists duration_days integer check (duration_days is null or duration_days > 0);  -- NULL = permanent (decision pending)
 
 create table if not exists public.payment_config (id smallint primary key check (id=1), enabled boolean not null default false, charge_currency text not null default 'NGN' references public.supported_currencies(code));
@@ -56,3 +59,6 @@ do $$ declare t text; begin
     execute format('drop trigger if exists audit_%1$s on public.%1$I', t);
     execute format('create trigger audit_%1$s after insert or update or delete on public.%1$I for each row execute function public.log_config_change()', t);
   end loop; end $$;
+
+-- Record that this migration finished.
+select public.hc_record_migration('010','010_payments_memberships.sql');

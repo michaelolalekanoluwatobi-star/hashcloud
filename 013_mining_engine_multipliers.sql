@@ -4,6 +4,9 @@
 -- Mining stays CLOSED until you switch "Mining enabled" on in the admin page.
 
 -- ===== 1. Approved HashPower schedule (base rate stays 0.01 HSC per HP per hour, editable) =====
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('013');
+
 update public.membership_plans p set hash_power = v.hp from (values (1,1),(2,10),(3,30),(4,75),(5,150),(6,300)) as v(id,hp)
  where p.id = v.id and p.hash_power is distinct from v.hp;
 update public.mining_config set reward_per_hp_hour = 0.01 where id = 1 and reward_per_hp_hour = 0;
@@ -335,3 +338,6 @@ do $$ begin
     perform cron.schedule('hashmine-maintain', '*/2 * * * *', 'select public.maintain_all_mining()');
   else raise notice 'pg_cron is not enabled. Enable it under Database > Extensions so sessions, credits and memberships are kept up to date even when nobody opens the app.'; end if;
 end $$;
+
+-- Record that this migration finished.
+select public.hc_record_migration('013','013_mining_engine_multipliers.sql');

@@ -1,6 +1,9 @@
 -- 006_wallet_transactions.sql | Run AFTER 005. Safe to re-run. Does not touch existing data.
 -- Cash accounting, separate from HashCoin. Cash can ONLY enter a user's account from a funded pool.
 -- Everything ships at zero and closed: no pools, no cash entries, withdrawals disabled.
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('006');
+
 create table if not exists public.funding_pools (
   id uuid primary key default gen_random_uuid(), name text not null,
   source text not null check (source in ('mining_proceeds','business_revenue','sponsor','promotional')),
@@ -77,3 +80,6 @@ begin
 end $$;
 revoke all on function public.request_withdrawal(numeric,text,text,text) from public, anon;
 grant execute on function public.request_withdrawal(numeric,text,text,text) to authenticated;
+
+-- Record that this migration finished.
+select public.hc_record_migration('006','006_wallet_transactions.sql');

@@ -4,6 +4,9 @@
 -- Mining stays CLOSED (enabled=false) until you approve HashPower values and switch it on.
 
 -- ===== Audit log (append-only, no user access) =====
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('007');
+
 create table if not exists public.audit_logs (
   id bigint generated always as identity primary key, actor_id uuid, action text not null, table_name text not null,
   row_pk text, old_data jsonb, new_data jsonb, created_at timestamptz not null default now());
@@ -155,3 +158,6 @@ do $$ declare t text; begin
     execute format('drop trigger if exists audit_%1$s on public.%1$I', t);
     execute format('create trigger audit_%1$s after insert or update or delete on public.%1$I for each row execute function public.log_config_change()', t);
   end loop; end $$;
+
+-- Record that this migration finished.
+select public.hc_record_migration('007','007_decisions_and_audit.sql');

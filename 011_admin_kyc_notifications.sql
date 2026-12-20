@@ -3,6 +3,9 @@
 -- Admin roles (set in profiles.role): support, finance, admin, super_admin.
 
 -- ===== 1. Your approved NGN prices (kobo). Free Cloud needs no price. Payments stay OFF until you enable them. =====
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('011');
+
 insert into public.membership_plan_prices(plan_id,currency,amount_minor) values
  (2,'NGN',700000),(3,'NGN',2100000),(4,'NGN',4200000),(5,'NGN',8400000),(6,'NGN',14000000)
 on conflict (plan_id,currency) do nothing;
@@ -226,3 +229,6 @@ revoke all on function public.submit_kyc(text,text,text,text,text), public.admin
   public.admin_create_pool(text,text), public.admin_fund_pool(uuid,numeric,text), public.admin_overview(), public.admin_broadcast(text,text), public.admin_set_role(uuid,text) from public, anon;
 grant execute on function public.submit_kyc(text,text,text,text,text), public.admin_pending_kyc(), public.admin_review_kyc(uuid,boolean,text), public.admin_withdrawal_action(uuid,text,text),
   public.admin_create_pool(text,text), public.admin_fund_pool(uuid,numeric,text), public.admin_overview(), public.admin_broadcast(text,text), public.admin_set_role(uuid,text) to authenticated;
+
+-- Record that this migration finished.
+select public.hc_record_migration('011','011_admin_kyc_notifications.sql');

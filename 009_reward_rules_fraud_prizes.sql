@@ -1,8 +1,12 @@
 -- 009_reward_rules_fraud_prizes.sql | Run AFTER 008. Safe to re-run. Does not delete data.
 -- Your decisions: reward amounts, streak rules, referral rewards, task review workflow, fraud controls, funded prizes.
 
+-- Safety check: stops with a clear message if an earlier migration has not been applied.
+select public.hc_require_migration('009');
+
 create or replace function public.is_staff(p_roles text[]) returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.profiles where id = auth.uid() and status = 'active' and role::text = any(p_roles)) $$;
+revoke all on function public.is_staff(text[]) from public, anon;
 grant execute on function public.is_staff(text[]) to authenticated;
 
 -- ===== 1. Reward settings (the single place amounts and limits live) =====
@@ -382,3 +386,6 @@ do $$ declare t text; begin
     execute format('drop trigger if exists audit_%1$s on public.%1$I', t);
     execute format('create trigger audit_%1$s after insert or update or delete on public.%1$I for each row execute function public.log_config_change()', t);
   end loop; end $$;
+
+-- Record that this migration finished.
+select public.hc_record_migration('009','009_reward_rules_fraud_prizes.sql');

@@ -31,7 +31,7 @@ $("#f").addEventListener("submit",async e=>{e.preventDefault();if(!ready)return;
 if(v.name.trim().length<2)x.name="Enter your full name.";if(!em(v.email))x.email="Enter a valid email address.";
 if(v.password.length<8)x.password="Use at least 8 characters.";if(v.password!==v.confirm)x.confirm="Passwords do not match.";if(!v.terms)x.terms="Accept the terms to continue.";
 if(!fe(x))return;busy(true);
-const {data,error}=await sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:url("login.html"),data:{full_name:v.name.trim(),referral_code:(v.ref||"").trim().toUpperCase()}}});
+const {data,error}=await sb.auth.signUp({email:v.email.trim(),password:v.password,options:{emailRedirectTo:url("verified.html"),data:{full_name:v.name.trim(),referral_code:(v.ref||"").trim().toUpperCase()}}});
 busy(false,"Create account");
 if(error)return show(error.message);
 if(data.user&&data.user.identities&&data.user.identities.length===0)return show("An account with this email already exists. Try signing in.");

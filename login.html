@@ -14,6 +14,7 @@ button.btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 .95r
 <label>Email address<input type="email" name="email" autocomplete="email"><span class="err" data-for="email"></span></label>
 <label>Password<input type="password" name="password" autocomplete="current-password"><span class="err" data-for="password"></span></label>
 <div class="row"><a href="forgot.html">Forgot password?</a></div>
+<div id="mfa" hidden><p class="sub">Two-step verification. Enter the 6-digit code from your authenticator app.</p><label>Authentication code<input id="mc" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label><button class="btn" type="button" id="mgo">Verify and sign in</button></div>
 <button class="btn" type="submit">Sign in</button><p class="swap">New to Hashcloud? <a href="signup.html">Create account</a></p><p class="msg" id="m" role="status"></p><p class="swap" style="margin-top:.8rem">Need help? <a href="mailto:support@hashcloud.com">support@hashcloud.com</a></p></form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
 const $=s=>document.querySelector(s),msg=$("#m"),btn=$("button.btn"),url=p=>new URL(p,(window.HC_CONFIG&&HC_CONFIG.siteUrl)||location.href).href;
@@ -23,10 +24,15 @@ if(!ready){show("Setup required: add your Supabase URL and public key to config.
 const val=()=>Object.fromEntries(new FormData($("#f")));const em=v=>/^\S+@\S+\.\S+$/.test(v);
 function busy(b,t){btn.disabled=b;btn.textContent=b?"Please wait...":t}
 
-if(ready)sb.auth.getSession().then(({data})=>{if(data.session)location.replace("app.html")});
-$("#f").addEventListener("submit",async e=>{e.preventDefault();if(!ready)return;const v=val(),x={};
+const hold=()=>{for(const el of document.querySelectorAll("#f label,#f .row,#f button[type=submit],#f .swap"))if(!el.closest("#mfa"))el.style.display="none";$("#mfa").hidden=false;$("#mc").focus()};
+async function nextStep(){const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a&&a.nextLevel==="aal2"&&a.currentLevel!=="aal2"){hold();return}location.replace("app.html")}
+if(ready)sb.auth.getSession().then(({data})=>{if(data.session)nextStep()});
+$("#f").addEventListener("submit",async e=>{e.preventDefault();if(!ready||!$("#mfa").hidden)return;const v=val(),x={};
 if(!em(v.email))x.email="Enter a valid email address.";if(!v.password)x.password="Enter your password.";if(!fe(x))return;busy(true);
 const {error}=await sb.auth.signInWithPassword({email:v.email.trim(),password:v.password});
-if(error){busy(false,"Sign in");return show(/confirm/i.test(error.message)?"Verify your email first. Check your inbox for the link.":"Incorrect email or password.")}
-location.replace("app.html")});
+if(error){busy(false,"Sign in");if(/confirm/i.test(error.message)){msg.className="msg show bad";msg.innerHTML='Verify your email first. Check your inbox, or <a href="verified.html?resend=1" style="color:#19d3ff">request a new link</a>.';return}return show("Incorrect email or password.")}
+nextStep()});
+$("#mgo").onclick=async()=>{const code=$("#mc").value.replace(/\s/g,"");if(!/^\d{6}$/.test(code))return show("Enter the 6-digit code from your authenticator app.");
+const {data:fs}=await sb.auth.mfa.listFactors(),f=(fs&&fs.totp||[]).find(x=>x.status==="verified");if(!f)return show("No authenticator found. Contact support.");
+const {error}=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code});if(error)return show("That code is not correct. Try again.");location.replace("app.html")};
 </script></body></html>

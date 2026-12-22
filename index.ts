@@ -1,29 +1,29 @@
-// Receives Paystack's server-to-server notifications. Checks the signature, then re-verifies with Paystack before settling.
-// Deploy with "Verify JWT" turned OFF (Paystack cannot send a Supabase login token).
+// Fetches current USD prices and stores them for quoting. Signed-in members call this just before creating an order.
+// Provider: CoinGecko public price API. Check their terms; set COINGECKO_API_KEY if your plan gives you a demo key.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
-const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+const SITE = Deno.env.get("SITE_URL") ?? "https://hashcloud.pages.dev";
+const cors = { "Access-Control-Allow-Origin": SITE, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const IDS: Record<string, string> = { BTC: "bitcoin", ETH: "ethereum", SOL: "solana", USDT: "tether" };
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    const psk = Deno.env.get("PAYSTACK_SECRET_KEY");
-    if (!psk) return new Response("not configured", { status: 503 });
-    const raw = await req.text();
-    const sig = req.headers.get("x-paystack-signature") ?? "";
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(psk), { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
-    const expected = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
-    let diff = expected.length ^ sig.length;
-    for (let i = 0; i < Math.min(expected.length, sig.length); i++) diff |= expected.charCodeAt(i) ^ sig.charCodeAt(i);
-    if (diff !== 0) return new Response("invalid signature", { status: 401 });
-    const evt = JSON.parse(raw);
-    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const reference: string | undefined = evt?.data?.reference;
-    if (!reference) return new Response("ok");
-    await db.from("webhook_events").upsert({ provider: "paystack", event: String(evt.event), reference, payload: evt }, { onConflict: "provider,event,reference", ignoreDuplicates: true });
-    if (evt.event !== "charge.success") return new Response("ok");
-    const r = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, { headers: { Authorization: `Bearer ${psk}` } });
-    const j = await r.json();
-    if (!j.status || j.data.status !== "success") return new Response("not successful", { status: 200 });
-    const { error } = await db.rpc("settle_payment", { p_reference: reference, p_amount_minor: j.data.amount, p_currency: j.data.currency, p_payload: j.data });
-    if (error) { console.error(error); return new Response("error", { status: 500 }); }   // 500 makes Paystack retry
-    return new Response("ok");
-  } catch (e) { console.error(e); return new Response("error", { status: 500 }); }
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const uc = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } });
+    const { data: { user } } = await uc.auth.getUser();
+    if (!user) return json({ error: "not_signed_in" }, 401);
+    const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: recent } = await db.from("exchange_rates").select("id").gt("fetched_at", new Date(Date.now() - 60_000).toISOString()).limit(1);
+    if (recent?.length) return json({ ok: true, cached: true });                 // at most one provider call per minute
+    const key = Deno.env.get("COINGECKO_API_KEY");
+    const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${Object.values(IDS).join(",")}&vs_currencies=usd`, { headers: key ? { "x-cg-demo-api-key": key } : {} });
+    if (!r.ok) return json({ error: "rate_provider_error" }, 502);
+    const p = await r.json();
+    const rows = Object.entries(IDS).map(([asset, id]) => ({ asset, usd_price: Number(p?.[id]?.usd), provider: "coingecko" }));
+    // refuse nonsense: every price must be a positive number and USDT must be close to one dollar
+    if (rows.some((x) => !Number.isFinite(x.usd_price) || x.usd_price <= 0) || Math.abs(rows.find((x) => x.asset === "USDT")!.usd_price - 1) > 0.03) return json({ error: "rate_rejected" }, 502);
+    const { error } = await db.from("exchange_rates").insert(rows);
+    if (error) return json({ error: "server_error" }, 500);
+    return json({ ok: true });
+  } catch (e) { console.error(e); return json({ error: "server_error" }, 500); }
 });

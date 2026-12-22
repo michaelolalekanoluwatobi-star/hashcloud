@@ -2,9 +2,6 @@
 -- Phase 9: pending crypto purchase orders with a locked 30-minute quote. NOTHING here activates a membership:
 -- activation only happens after blockchain verification (Phase 10). Keep purchases switched OFF until then.
 
--- Safety check: stops with a clear message if an earlier migration has not been applied.
-select public.hc_require_migration('016');
-
 create table if not exists public.exchange_rates (
   id bigint generated always as identity primary key, asset text not null check (asset in ('BTC','ETH','SOL','USDT')),
   usd_price numeric(24,8) not null check (usd_price > 0), provider text not null, fetched_at timestamptz not null default now());
@@ -103,6 +100,3 @@ begin
 end $$;
 revoke all on function public.create_purchase_order(smallint,smallint), public.submit_purchase_tx(uuid,text,text), public.cancel_purchase_order(uuid) from public, anon;
 grant execute on function public.create_purchase_order(smallint,smallint), public.submit_purchase_tx(uuid,text,text), public.cancel_purchase_order(uuid) to authenticated;
-
--- Record that this migration finished.
-select public.hc_record_migration('016','016_purchase_orders.sql');

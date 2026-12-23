@@ -1,2 +1,2 @@
-hashcloud build r11 2026-12-23
-Part 3 (boosts, wallet values, USDT withdrawal) and new official logo
+hashcloud build r12 2026-12-23
+Telegram link, settings gear, HashReward dropdowns

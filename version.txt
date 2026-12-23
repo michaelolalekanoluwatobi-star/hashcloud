@@ -1,2 +1,2 @@
-hashcloud build r10 2026-12-22
-HSC value, membership comparison, iPhone animation fix (homepage)
+hashcloud build r11 2026-12-23
+Part 3 (boosts, wallet values, USDT withdrawal) and new official logo

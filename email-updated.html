@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#03060f"><meta name="robots" content="noindex"><title>Email change | Hashcloud</title><link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><style>
+:root{--c:#19d3ff;--line:rgba(120,190,255,.2)}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.2rem;background:#03060f radial-gradient(700px 420px at 80% -5%,rgba(47,123,255,.3),transparent) no-repeat fixed;color:#c4d0e2;font:16px/1.65 Inter,system-ui,sans-serif}
+.box{width:100%;max-width:440px;text-align:center;padding:2rem 1.6rem;border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015));backdrop-filter:blur(16px)}
+.brand{display:flex;justify-content:center;align-items:center;gap:.5rem;font:800 1.05rem Sora,sans-serif;color:#fff;margin-bottom:1.4rem}.brand img{height:34px}.brand b{color:var(--c)}
+h1{font:800 1.5rem Sora,sans-serif;color:#fff;margin:.8rem 0 .5rem}p{margin:.4rem 0 1.2rem;color:#9fb0c8}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 1.8rem;border:0;border-radius:99px;font:700 .95rem Inter,sans-serif;color:#03060f;background:linear-gradient(135deg,#19d3ff,#2f7bff);cursor:pointer;text-decoration:none;box-shadow:0 8px 30px -8px rgba(25,211,255,.6)}.btn[disabled]{opacity:.5}
+input{width:100%;height:46px;margin:.2rem 0 .8rem;padding:0 1rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font:inherit}
+.ck{width:92px;height:92px;margin:0 auto}.ck circle{fill:none;stroke:url(#gr);stroke-width:5;stroke-dasharray:289;stroke-dashoffset:289;animation:dr .7s ease forwards}.ck path{fill:none;stroke:#6ee7b7;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .45s .6s ease forwards}.ck{filter:drop-shadow(0 0 14px rgba(25,211,255,.55))}
+@keyframes dr{to{stroke-dashoffset:0}}.sp{width:44px;height:44px;margin:0 auto;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--c);animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+.warn{width:70px;height:70px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font:800 2rem Sora;color:#f5b942;border:3px solid rgba(245,185,66,.5)}.small{font-size:.82rem;color:#7f93b1}.msg{font-size:.85rem;color:#bff3ff;margin-top:.6rem}a.l{color:var(--c)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style><style>.brand img,.brand img.lgo,aside .brand img{height:34px;width:auto;border-radius:0;background:none;object-fit:contain;filter:none}.ldb img{width:60%;height:auto;background:none;border-radius:0}.hg span img{width:58%;height:auto}</style><link rel="stylesheet" href="theme.css"><link rel="manifest" href="manifest.json"><script src="theme.js"></script></head><body><main class="box"><div class="brand"><img src="logo.png" alt=""><span>HASH<b>CLOUD</b></span></div>
+<section id="wait"><div class="sp"></div><h1>Checking your link...</h1><p>One moment while we confirm your email address.</p></section>
+<section id="ok" hidden><svg class="ck" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19d3ff"/><stop offset="1" stop-color="#6ee7b7"/></linearGradient></defs><circle cx="50" cy="50" r="46"/><path d="M30 52l14 14 27-30"/></svg><h1>Email Address Updated Successfully</h1><p>Your Hashcloud email address has been updated successfully.</p><a class="btn" href="app.html#/settings">Back to Settings</a></section>
+<section id="bad" hidden><div class="warn">!</div><h1 id="bt">This link is not valid</h1><p id="bm">The confirmation link has expired or was already used.</p><p class="small">If you already confirmed your email, go to login. Otherwise request a new link.</p><a class="btn" href="login.html" style="margin-bottom:1rem">Go to Login</a><div id="rs"><input id="re" type="email" placeholder="Your email address" autocomplete="email"><button class="btn" id="rb" type="button">Send a new confirmation email</button><p class="msg" id="rm" role="status"></p></div></section>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
+function parseCallback(hash,search){const h=new URLSearchParams((hash||"").replace(/^#/,"")),q=new URLSearchParams(search||"");
+const err=h.get("error_description")||q.get("error_description")||h.get("error")||q.get("error");
+if(err)return{kind:"error",message:String(err),code:h.get("error_code")||q.get("error_code")||""};
+if(q.get("code"))return{kind:"code",code:q.get("code")};
+if(h.get("access_token")&&h.get("refresh_token"))return{kind:"token",access:h.get("access_token"),refresh:h.get("refresh_token")};
+return{kind:"none"}}
+</script><script>
+const $=s=>document.querySelector(s),C=window.HC_CONFIG,sb=supabase.createClient(C.url,C.anonKey,{auth:{detectSessionInUrl:false,persistSession:true}});
+const show=id=>{for(const s of ["wait","ok","bad"])$("#"+s).hidden=s!==id};
+function bad(t,m){$("#bt").textContent=t;$("#bm").textContent=m;show("bad")}
+(async()=>{const p=parseCallback(location.hash,location.search);$("#rs").hidden=true;
+if(/message=/.test(location.hash))return bad("One more step","Now open the confirmation link sent to your other email address.");
+if(new URLSearchParams(location.search).get("resend")&&p.kind==="none")return bad("Request a new confirmation link","Enter your email address and we will send a new confirmation link.");
+if(p.kind==="none")return bad("Open the link from your email","This page confirms your email only when you arrive from the confirmation link we emailed you. You can request a new one below.");
+if(p.kind==="error")return bad(/expired|invalid|otp/i.test(p.message+p.code)?"This link has expired or was already used":"This link is not valid","Confirmation links work once and expire after a short time.");
+try{let r;if(p.kind==="code")r=await sb.auth.exchangeCodeForSession(p.code);else r=await sb.auth.setSession({access_token:p.access,refresh_token:p.refresh});
+if(r.error)return bad("This link has expired or was already used","Confirmation links work once and expire after a short time.");
+const {data:{user},error}=await sb.auth.getUser();                       // asks the server, not the URL
+if(error||!user||!user.email_confirmed_at)return bad("We could not confirm your email","Please request a new confirmation link below.");
+history.replaceState(null,"","verified.html");if(user.new_email)return bad("One more step","Now open the confirmation link sent to your other email address.");show("ok")}
+catch(e){bad("Something went wrong","Please try again or request a new confirmation link.")}})();
+$("#rb").onclick=async()=>{const em=$("#re").value.trim();if(!/^\S+@\S+\.\S+$/.test(em))return $("#rm").textContent="Enter a valid email address.";$("#rb").disabled=true;
+const {error}=await sb.auth.resend({type:"signup",email:em,options:{emailRedirectTo:new URL("verified.html",C.siteUrl||location.href).href}});
+$("#rb").disabled=false;$("#rm").textContent=error?"Could not send right now: "+error.message:"If that address has an unconfirmed account, a new link is on its way."};
+</script></body></html>

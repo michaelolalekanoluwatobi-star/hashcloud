@@ -1,0 +1,9 @@
+/* Light mode only. The normal (dark) design is untouched: every rule needs data-theme="light". */
+html[data-theme=light]{--ink:#eef2f8;--t:#334155;--m:#5b6b84;--line:rgba(30,64,120,.16);--c:#0284c7}
+html[data-theme=light] body{background:#eef2f8;color:#334155}html[data-theme=light] body::before,html[data-theme=light] .bg{opacity:.35}
+html[data-theme=light] :is(h1,h2,h3,b,summary,.brand,.mid b,.pc dd,.pp,.big b,.grp b){color:#0f1f3a!important;-webkit-text-fill-color:currentColor}
+html[data-theme=light] :is(.glass,.pay,.hero,.acc,.plan,.stat,.box){background:rgba(255,255,255,.78)!important;border-color:rgba(30,64,120,.14);box-shadow:0 8px 24px -16px rgba(20,40,90,.35)}
+html[data-theme=light] :is(.bn,.sheet,.menu,#toast,.links.open,aside,.side){background:rgba(255,255,255,.96)!important;color:#334155}
+html[data-theme=light] :is(input,select,textarea,.field,.sel){background:#fff!important;color:#0f1f3a!important;border-color:rgba(30,64,120,.22)!important}
+html[data-theme=light] :is(.pill:not(.p),.btn:not(.p),.ib:not(.av),.chip,.tab,.acch,.sheet a,.sheet button,.b:not(.p)){color:#0f1f3a!important}
+html[data-theme=light] .orb .glow{fill:#fff}html[data-theme=light] .coin,html[data-theme=light] .av{color:#fff!important}

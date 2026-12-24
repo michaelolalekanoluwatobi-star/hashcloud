@@ -1,2 +1,1 @@
-hashcloud build r14 2026-12-24
-payment method screen, P2P trader applications (migration 018)
+hashcloud build r15 2026-12-24

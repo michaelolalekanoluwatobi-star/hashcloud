@@ -1,2 +1,2 @@
-hashcloud build r12 2026-12-23
-Telegram link, settings gear, HashReward dropdowns
+hashcloud build r14 2026-12-24
+payment method screen, P2P trader applications (migration 018)

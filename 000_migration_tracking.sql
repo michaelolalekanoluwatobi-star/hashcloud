@@ -21,7 +21,13 @@ create or replace function public.hc_migration_catalog() returns table(version t
     ('010','010_payments_memberships.sql'),
     ('011','011_admin_kyc_notifications.sql'),
     ('012','012_usd_pricing_disable_naira.sql'),
-    ('013','013_mining_engine_multipliers.sql')
+    ('013','013_mining_engine_multipliers.sql'),
+    ('014','014_kyc_support_settings_security.sql'),
+    ('015','015_crypto_wallet_management.sql'),
+    ('016','016_purchase_orders.sql'),
+    ('017','017_hsc_value_ceiling_boosts_redemption.sql'),
+    ('018','018_p2p_traders.sql'),
+    ('019','019_verification_and_account.sql')
   ) v(version, filename) $$;
 
 -- Every migration starts with this call. If an earlier migration is missing, it stops with a message naming it.
@@ -59,7 +65,13 @@ begin
     ('010', $c$select to_regclass('public.payments') is not null and to_regclass('public.payment_config') is not null and to_regclass('public.membership_plan_prices') is not null and to_regprocedure('public.settle_payment(text,bigint,text,jsonb)') is not null$c$),
     ('011', $c$select to_regclass('public.kyc_submissions') is not null and to_regclass('public.notifications') is not null and to_regclass('public.pool_funding_log') is not null and to_regprocedure('public.admin_withdrawal_action(uuid,text,text)') is not null and to_regprocedure('public.settle_withdrawal(text,text,numeric,numeric)') is not null and to_regprocedure('public._notify(uuid,text,text,text)') is not null$c$),
     ('012', $c$select coalesce((select price_usd from public.membership_plans where id = 2), 0) = 10 and coalesce((select enabled from public.payment_config where id = 1), true) = false$c$),
-    ('013', $c$select to_regprocedure('public.my_mining()') is not null and to_regclass('public.mining_multipliers') is not null and to_regprocedure('public.maintain_all_mining()') is not null$c$)
+    ('013', $c$select to_regprocedure('public.my_mining()') is not null and to_regclass('public.mining_multipliers') is not null and to_regprocedure('public.maintain_all_mining()') is not null$c$),
+    ('014', $c$select to_regclass('public.support_tickets') is not null and to_regclass('public.notification_preferences') is not null and to_regprocedure('public.mfa_ok()') is not null and to_regprocedure('public.create_support_ticket(text,text,text,text)') is not null$c$),
+    ('015', $c$select to_regclass('public.crypto_networks') is not null and to_regclass('public.project_wallets') is not null and to_regprocedure('public.get_payment_options()') is not null$c$),
+    ('016', $c$select to_regclass('public.purchase_orders') is not null and to_regclass('public.exchange_rates') is not null and to_regprocedure('public.create_purchase_order(smallint,smallint)') is not null$c$),
+    ('017', $c$select to_regclass('public.reward_cycles') is not null and to_regclass('public.hsc_config') is not null and to_regprocedure('public.wallet_summary()') is not null$c$),
+    ('018', $c$select to_regclass('public.p2p_traders') is not null and to_regprocedure('public.p2p_apply(jsonb)') is not null$c$),
+    ('019', $c$select to_regclass('public.payment_checks') is not null and to_regprocedure('public.apply_payment_check(uuid,jsonb)') is not null$c$)
   ) v(version, check_sql) loop
     begin execute r.check_sql into ok; exception when others then ok := false; end;
     if coalesce(ok, false) then

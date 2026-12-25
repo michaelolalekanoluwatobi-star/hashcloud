@@ -182,6 +182,29 @@ const sym=c=>({NGN:"₦",USD:"$"}[c]||c+" ");
 function payHist(){return `<div class="sec"><div class="sh"><h2>Payment history</h2></div>${S.pay.length?`<div class="glass" style="padding:.6rem 1rem"><div class="tl">${S.pay.map(p=>`<div class="ev"><div><b>Membership payment</b><small>${when(p.created_at)} · ${p.reference}</small></div><span class="amt n">${sym(p.currency)}${fmt(p.amount_minor/100)} · ${p.status==="success"?"Paid":p.status==="initiated"?"Pending":p.status==="failed"?"Failed":"Under review"}</span></div>`).join("")}</div></div>`:empty("wallet","No payments yet","Membership payments appear here.")}</div>`}
 async function signal(){try{if(sessionStorage.getItem("hc_sig"))return;const t=[navigator.userAgent,navigator.language,screen.width+"x"+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.hardwareConcurrency||""].join("|"),h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));await sb.rpc("record_signal",{p_fp:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")});sessionStorage.setItem("hc_sig","1")}catch(e){}}
 const KST={not_started:"Not started",pending:"Under review",verified:"Verified",rejected:"Rejected"};
+const BUILD="r14 · 24 Dec 2026";
+const IDT={national_id:"National ID",passport:"International Passport",drivers_license:"Driver's License",other_gov_id:"Other Government-Issued ID",nin:"National ID",voters_card:"Voter's card (older record)"};
+const CAT={account:"Account Issues",payments:"Payments",withdrawals:"Withdrawals",membership:"Membership",mining_rewards:"Mining and Rewards",identity:"Identity Verification",technical:"Technical Problems",other:"Other"};
+const TST={open:"Open",in_progress:"In progress",awaiting_member:"Awaiting your reply",resolved:"Resolved",closed:"Closed"};
+const chip=s=>`<span class="stc s-${s}">${TST[s]||s}</span>`;
+const acc=(t,n,h)=>`<div class="acc"><button class="acch" aria-expanded="false"><span>${t}${n!=null?` <small>(${n})</small>`:""}</span><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="accb"><div class="acci">${h}</div></div></div>`;
+const tabs2=(arr,cur,attr)=>`<div class="tabs2">${arr.map(([k,l])=>`<button class="pill ${k===cur?"p":""}" ${attr}="${k}">${l}</button>`).join("")}</div>`;
+function kycErr(e){const m=String((e&&e.message)||e||"");
+if(/bucket not found/i.test(m))return"Identity storage is not set up yet. Please contact support.";
+if(/mfa_required/.test(m))return"Enter your two-step code first. Sign out and sign in again.";
+if(/already_submitted/.test(m))return"You already have a verification in progress.";
+if(/invalid_kyc/.test(m))return"Check the details you entered and try again.";
+if(/could not find the function|PGRST202|schema cache/i.test(m))return"Verification is not available yet because a database update has not been applied. Please contact support.";
+if(/mime|not supported|invalid_mime/i.test(m))return"That file type is not supported. Use JPG, PNG or PDF.";
+if(/exceed|too large|maximum|413/i.test(m))return"The file is too large. The limit is 5 MB.";
+if(/row-level security|violates|not authorized|403/i.test(m))return"Upload was blocked. Sign in again and retry.";
+if(/fetch|network|load failed/i.test(m))return"Network problem. Check your connection and try again.";
+return"Could not submit. Please try again or contact support."}
+async function prepFile(f){if(f.type==="application/pdf"||/\.pdf$/i.test(f.name))return f.size<=5242880?{blob:f,name:"file.pdf",type:"application/pdf"}:null;
+try{const b=await createImageBitmap(f),sc=Math.min(1,1800/Math.max(b.width,b.height)),cv=document.createElement("canvas");cv.width=Math.round(b.width*sc);cv.height=Math.round(b.height*sc);cv.getContext("2d").drawImage(b,0,0,cv.width,cv.height);
+const bl=await new Promise(r=>cv.toBlob(r,"image/jpeg",.85));if(bl&&bl.size<=5242880)return{blob:bl,name:"photo.jpg",type:"image/jpeg"}}catch(e){}
+return /^image\/(jpeg|png)$/.test(f.type)&&f.size<=5242880?{blob:f,name:"photo."+(f.type==="image/png"?"png":"jpg"),type:f.type}:null}
+const KS2={pending:"Under review",approved:"Verified",rejected:"Rejected"};
 let NSEL=false;
 function notifView(){const n=S.nt,un=n.filter(x=>!x.is_read).length;
 return `<div class="hi"><h1>Notifications</h1></div>${n.length?`<div class="tabs2">${un?'<button class="pill" id="mr">Mark all read</button>':""}<button class="pill" id="nsl">${NSEL?"Cancel":"Select"}</button>${NSEL?'<button class="pill p" id="ndl">Delete selected</button>':""}<button class="pill" id="nca" style="color:#f87171">Clear all</button></div><div class="glass" style="padding:.6rem 1rem"><div class="tl">${n.map(x=>`<div class="ev ${x.is_read?"":"unr"}">${NSEL?`<input type="checkbox" data-nid="${x.id}" style="width:20px;height:20px;flex:none">`:""}<div style="flex:1"><b>${esc(x.title)}</b><small>${esc(x.body||"")} · ${when(x.created_at)}</small></div>${NSEL?"":`<button class="pill" data-ndel="${x.id}" aria-label="Delete notification" style="height:32px">&times;</button>`}</div>`).join("")}</div></div>`:empty("bell","You're all caught up","New alerts appear here.")}`}
@@ -357,7 +380,7 @@ if(!C.vapidKey)return toast("Phone notifications are not configured yet.");if(aw
 const raw=atob(C.vapidKey.replace(/-/g,"+").replace(/_/g,"/")),key=Uint8Array.from(raw,c=>c.charCodeAt(0)),sub=old||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}),j=sub.toJSON();
 const {error}=await sb.rpc("save_push_subscription",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});toast(error?"Could not save.":"Phone notifications are on.")}catch(e){toast("Could not turn on notifications.")}}
 function route(){const raw=location.hash.replace("#/","").split("?")[0],k=V[raw]?raw:"overview";document.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===k));$("#mo").classList.toggle("on",MORE.some(r=>r[0]===k)||k==="notifications");sheet(false);
-$("#view").innerHTML=`<div class="fade">${V[k]()}</div>`;after(k);scrollTo(0,0)}
+try{$("#view").innerHTML=`<div class="fade">${V[k]()}</div>`;after(k)}catch(e){console.error(e);$("#view").innerHTML=`<div class="glass empty"><b>This page could not load</b>Please refresh. If it continues, send support this message: ${String(e.message).replace(/[<>&]/g,"")}</div>`}scrollTo(0,0)}
 $("#view").innerHTML='<div class="sk" style="height:60px;margin:1rem 0"></div><div class="sk" style="height:380px"></div>';
 load().then(async ok=>{if(!ok)return;route();signal();addEventListener("hashchange",route);setInterval(tick,1000)});
 </script></body></html>

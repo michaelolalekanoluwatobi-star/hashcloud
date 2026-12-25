@@ -383,4 +383,4 @@ function route(){const raw=location.hash.replace("#/","").split("?")[0],k=V[raw]
 try{$("#view").innerHTML=`<div class="fade">${V[k]()}</div>`;after(k)}catch(e){console.error(e);$("#view").innerHTML=`<div class="glass empty"><b>This page could not load</b>Please refresh. If it continues, send support this message: ${String(e.message).replace(/[<>&]/g,"")}</div>`}scrollTo(0,0)}
 $("#view").innerHTML='<div class="sk" style="height:60px;margin:1rem 0"></div><div class="sk" style="height:380px"></div>';
 load().then(async ok=>{if(!ok)return;route();signal();addEventListener("hashchange",route);setInterval(tick,1000)});
-</script></body></html>
+</script><script src="ai.js"></script></body></html>

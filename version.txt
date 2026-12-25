@@ -1,2 +1,2 @@
-hashcloud build r16 2026-12-25
-dashboard navigation restored
+hashcloud build r17 2026-12-25
+AI support

@@ -18,7 +18,7 @@ aside a.n{display:block;padding:.55rem .8rem;border-radius:10px;color:var(--m);c
 pre{white-space:pre-wrap;word-break:break-word;margin:.3rem 0 0;font-size:.75rem;color:var(--m)}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:40;transform:translateX(-105%);transition:transform .25s;background:#050c1c}aside.open{transform:none}#mn{display:inline-flex}.main{padding:.8rem .9rem 3rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><style>.brand img,.brand img.lgo,aside .brand img{height:34px;width:auto;border-radius:0;background:none;object-fit:contain;filter:none}.ldb img{width:60%;height:auto;background:none;border-radius:0}.hg span img{width:58%;height:auto}</style><link rel="stylesheet" href="theme.css"><link rel="manifest" href="manifest.json"><script src="theme.js"></script></head><body>
+</style><style>.brand img,.brand img.lgo,aside .brand img{height:34px;width:auto;border-radius:0;background:none;object-fit:contain;filter:none}.ldb img{width:60%;height:auto;background:none;border-radius:0}.hg span img{width:58%;height:auto}</style><link rel="stylesheet" href="theme.css"><link rel="manifest" href="manifest-admin.json"><script src="theme.js"></script></head><body>
 <div id="gate">Checking access...</div>
 <div class="app" id="app" hidden><aside id="side"></aside><div class="main"><div class="top"><button class="b" id="mn" aria-label="Menu">Menu</button><h1 id="ttl"></h1><span class="who" id="who"></span></div><div id="view"></div></div></div><div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script><script>
@@ -147,11 +147,11 @@ if(t.matches("[data-add]")){const rc=t.closest(".rc"),tb=rc.dataset.addtb,vals={
 if(t.dataset.act&&ACT[t.dataset.act]){t.disabled=true;try{await ACT[t.dataset.act](t)}finally{t.disabled=false}}
 if(t.matches("a.n")){show(t.dataset.k);$("#side").classList.remove("open")}});
 async function show(k,arg){CUR=k;document.querySelectorAll("a.n").forEach(a=>a.classList.toggle("on",a.dataset.k===k));$("#ttl").textContent=SEC.find(s=>s[0]===k)[1];$("#view").innerHTML='<p class="mut">Loading...</p>';$("#view").innerHTML=await S[k](arg)}
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return location.replace("login.html");
-const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aal&&aal.nextLevel==="aal2"&&aal.currentLevel!=="aal2")return location.replace("login.html");
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return location.replace("admin-login.html");
+const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aal&&aal.nextLevel==="aal2"&&aal.currentLevel!=="aal2")return location.replace("admin-login.html");
 const {data:p}=await sb.from("profiles").select("full_name,role,status").eq("id",session.user.id).maybeSingle();
 if(!p||p.status!=="active"||![...OPS,...FIN].includes(p.role)){$("#gate").innerHTML='<div><h1>Access denied</h1><p>This area is for Hashcloud staff only.</p><p><a href="app.html">Back to your dashboard</a></p></div>';return}
 ROLE=p.role;$("#gate").hidden=true;$("#app").hidden=false;$("#who").textContent=(p.full_name||session.user.email)+" · "+p.role;
 const ok=SEC.filter(s=>s[2].includes(ROLE));$("#side").innerHTML=`<a class="brand" href="index.html"><img src="${LOGO}" alt=""><span>HASH<b>CLOUD</b></span></a>`+ok.map(s=>`<a class="n" data-k="${s[0]}">${s[1]}</a>`).join("")+`<a class="n" href="app.html" style="margin-top:1rem">Member dashboard</a><a class="n" id="so">Sign out</a>`;
-$("#so").onclick=async()=>{await sb.auth.signOut();location.replace("login.html")};$("#mn").onclick=()=>$("#side").classList.toggle("open");show(ok[0][0])})();
-</script><script src="admin-ai.js"></script></body></html>
+$("#so").onclick=async()=>{await sb.auth.signOut({scope:"local"});location.replace("admin-login.html")};$("#mn").onclick=()=>$("#side").classList.toggle("open");show(ok[0][0])})();
+</script><script src="admin-ai.js"></script><script src="admin-push.js"></script></body></html>

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#03060f"><title>Hashcloud Admin</title>
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest-admin.json">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#03060f;color:#e2e8f0;font:15px/1.5 system-ui,sans-serif;padding:1rem;box-sizing:border-box}form{width:100%;max-width:360px;text-align:center}img{width:92px}h1{font-size:1.4rem;margin:.6rem 0 1.2rem}input,button{box-sizing:border-box;width:100%;height:50px;border-radius:14px;font:inherit;font-size:16px;margin-bottom:.7rem}input{background:#0b1730;color:#fff;border:1px solid #24406e;padding:0 1rem}button{border:0;background:linear-gradient(135deg,#19d3ff,#2f7bff);color:#04122b;font-weight:700}p{color:#f5b942;min-height:1.5em}</style></head><body>
+<form id="f"><img src="logo.png" alt=""><h1>Hashcloud Admin</h1>
+<div id="s1"><input id="e" type="email" placeholder="Email" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password"></div>
+<div id="s2" hidden><input id="c" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code"></div>
+<button id="b">Sign in</button><p id="m" role="status"></p></form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<script>
+const C=window.HC_CONFIG,sb=supabase.createClient(C.url,C.anonKey),$=i=>document.getElementById(i),say=t=>$("m").textContent=t;let factor=null;
+async function enter(){const {data:{session}}=await sb.auth.getSession();if(!session)return;
+const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+if(a&&a.nextLevel==="aal2"&&a.currentLevel!=="aal2"){const {data}=await sb.auth.mfa.listFactors();factor=(data&&data.totp||[]).find(x=>x.status==="verified");$("s1").hidden=true;$("s2").hidden=false;$("b").textContent="Verify";return say("Enter your two-step code.")}
+const {data:p}=await sb.from("profiles").select("role,status").eq("id",session.user.id).maybeSingle();
+if(!p||p.status!=="active"||!["support","finance","admin","super_admin"].includes(p.role)){await sb.auth.signOut({scope:"local"});return say("This account does not have admin access.")}
+location.replace("admin.html")}
+$("f").onsubmit=async ev=>{ev.preventDefault();$("b").disabled=true;say("");
+try{if(factor){const {error}=await sb.auth.mfa.challengeAndVerify({factorId:factor.id,code:$("c").value.trim()});if(error)return say("That code did not work.")}
+else{const {error}=await sb.auth.signInWithPassword({email:$("e").value.trim(),password:$("p").value});if(error)return say("Wrong email or password.")}await enter()}finally{$("b").disabled=false}};
+enter();
+</script></body></html>

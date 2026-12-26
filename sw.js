@@ -1,2 +1,2 @@
-self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(d.title||"Hashcloud",{body:d.body||"",icon:"apple-touch-icon.png",badge:"favicon.png"}))});
-self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.openWindow("app.html#/notifications"))});
+self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(x){}const t=d.title||"Hashcloud";e.waitUntil(self.registration.showNotification(t,{body:d.body||"",icon:"apple-touch-icon.png",badge:"favicon.png",data:{url:t.startsWith("Admin:")?"admin.html":"app.html#/notifications"}}))});
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.openWindow((e.notification.data&&e.notification.data.url)||"app.html#/notifications"))});

@@ -1,2 +1,2 @@
-hashcloud build r17 2026-12-25
-AI support
+hashcloud build r18 2026-12-26
+Hashcloud AI (own brain), movable chat button, theme icon

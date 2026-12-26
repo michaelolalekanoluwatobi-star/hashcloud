@@ -7,3 +7,5 @@ html[data-theme=light] :is(.bn,.sheet,.menu,#toast,.links.open,aside,.side){back
 html[data-theme=light] :is(input,select,textarea,.field,.sel){background:#fff!important;color:#0f1f3a!important;border-color:rgba(30,64,120,.22)!important}
 html[data-theme=light] :is(.pill:not(.p),.btn:not(.p),.ib:not(.av),.chip,.tab,.acch,.sheet a,.sheet button,.b:not(.p)){color:#0f1f3a!important}
 html[data-theme=light] .orb .glow{fill:#fff}html[data-theme=light] .coin,html[data-theme=light] .av{color:#fff!important}
+/* iPhone zooms in when a field's text is under 16px. Keep every field at 16px on touch screens (pinch zoom still works). */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px!important}}

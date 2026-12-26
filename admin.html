@@ -154,4 +154,4 @@ if(!p||p.status!=="active"||![...OPS,...FIN].includes(p.role)){$("#gate").innerH
 ROLE=p.role;$("#gate").hidden=true;$("#app").hidden=false;$("#who").textContent=(p.full_name||session.user.email)+" · "+p.role;
 const ok=SEC.filter(s=>s[2].includes(ROLE));$("#side").innerHTML=`<a class="brand" href="index.html"><img src="${LOGO}" alt=""><span>HASH<b>CLOUD</b></span></a>`+ok.map(s=>`<a class="n" data-k="${s[0]}">${s[1]}</a>`).join("")+`<a class="n" href="app.html" style="margin-top:1rem">Member dashboard</a><a class="n" id="so">Sign out</a>`;
 $("#so").onclick=async()=>{await sb.auth.signOut({scope:"local"});location.replace("admin-login.html")};$("#mn").onclick=()=>$("#side").classList.toggle("open");show(ok[0][0])});
-</script><script src="admin-ai.js"></script><script src="admin-push.js"></script><script src="admin-ui.js"></script></body></html>
+</script><script src="admin-ai.js"></script><script src="admin-push.js"></script><script src="admin-ui.js"></script><script src="push.js"></script></body></html>

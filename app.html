@@ -182,7 +182,7 @@ const sym=c=>({NGN:"₦",USD:"$"}[c]||c+" ");
 function payHist(){return `<div class="sec"><div class="sh"><h2>Payment history</h2></div>${S.pay.length?`<div class="glass" style="padding:.6rem 1rem"><div class="tl">${S.pay.map(p=>`<div class="ev"><div><b>Membership payment</b><small>${when(p.created_at)} · ${p.reference}</small></div><span class="amt n">${sym(p.currency)}${fmt(p.amount_minor/100)} · ${p.status==="success"?"Paid":p.status==="initiated"?"Pending":p.status==="failed"?"Failed":"Under review"}</span></div>`).join("")}</div></div>`:empty("wallet","No payments yet","Membership payments appear here.")}</div>`}
 async function signal(){try{if(sessionStorage.getItem("hc_sig"))return;const t=[navigator.userAgent,navigator.language,screen.width+"x"+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.hardwareConcurrency||""].join("|"),h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));await sb.rpc("record_signal",{p_fp:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join("")});sessionStorage.setItem("hc_sig","1")}catch(e){}}
 const KST={not_started:"Not started",pending:"Under review",verified:"Verified",rejected:"Rejected"};
-const BUILD="r18 · 26 Dec 2026";
+const BUILD="r19 · 26 Dec 2026";
 const IDT={national_id:"National ID",passport:"International Passport",drivers_license:"Driver's License",other_gov_id:"Other Government-Issued ID",nin:"National ID",voters_card:"Voter's card (older record)"};
 const CAT={account:"Account Issues",payments:"Payments",withdrawals:"Withdrawals",membership:"Membership",mining_rewards:"Mining and Rewards",identity:"Identity Verification",technical:"Technical Problems",other:"Other"};
 const TST={open:"Open",in_progress:"In progress",awaiting_member:"Awaiting your reply",resolved:"Resolved",closed:"Closed"};
@@ -383,4 +383,4 @@ function route(){const raw=location.hash.replace("#/","").split("?")[0],k=V[raw]
 try{$("#view").innerHTML=`<div class="fade">${V[k]()}</div>`;after(k)}catch(e){console.error(e);$("#view").innerHTML=`<div class="glass empty"><b>This page could not load</b>Please refresh. If it continues, send support this message: ${String(e.message).replace(/[<>&]/g,"")}</div>`}scrollTo(0,0)}
 $("#view").innerHTML='<div class="sk" style="height:60px;margin:1rem 0"></div><div class="sk" style="height:380px"></div>';
 load().then(async ok=>{if(!ok)return;route();signal();addEventListener("hashchange",route);setInterval(tick,1000)});
-</script><script src="ai.js"></script><script>if(document.documentElement.dataset.theme==="light"&&document.getElementById("thb"))document.getElementById("thb").textContent="\u263E"</script></body></html>
+</script><script src="ai.js"></script><script>if(document.documentElement.dataset.theme==="light"&&document.getElementById("thb"))document.getElementById("thb").textContent="\u263E"</script><script src="push.js"></script></body></html>

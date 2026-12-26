@@ -147,11 +147,11 @@ if(t.matches("[data-add]")){const rc=t.closest(".rc"),tb=rc.dataset.addtb,vals={
 if(t.dataset.act&&ACT[t.dataset.act]){t.disabled=true;try{await ACT[t.dataset.act](t)}finally{t.disabled=false}}
 if(t.matches("a.n")){show(t.dataset.k);$("#side").classList.remove("open")}});
 async function show(k,arg){CUR=k;document.querySelectorAll("a.n").forEach(a=>a.classList.toggle("on",a.dataset.k===k));$("#ttl").textContent=SEC.find(s=>s[0]===k)[1];$("#view").innerHTML='<p class="mut">Loading...</p>';$("#view").innerHTML=await S[k](arg)}
-(async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return location.replace("admin-login.html");
+document.addEventListener("DOMContentLoaded",async()=>{const {data:{session}}=await sb.auth.getSession();if(!session)return location.replace("admin-login.html");
 const {data:aal}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(aal&&aal.nextLevel==="aal2"&&aal.currentLevel!=="aal2")return location.replace("admin-login.html");
 const {data:p}=await sb.from("profiles").select("full_name,role,status").eq("id",session.user.id).maybeSingle();
 if(!p||p.status!=="active"||![...OPS,...FIN].includes(p.role)){$("#gate").innerHTML='<div><h1>Access denied</h1><p>This area is for Hashcloud staff only.</p><p><a href="app.html">Back to your dashboard</a></p></div>';return}
 ROLE=p.role;$("#gate").hidden=true;$("#app").hidden=false;$("#who").textContent=(p.full_name||session.user.email)+" · "+p.role;
 const ok=SEC.filter(s=>s[2].includes(ROLE));$("#side").innerHTML=`<a class="brand" href="index.html"><img src="${LOGO}" alt=""><span>HASH<b>CLOUD</b></span></a>`+ok.map(s=>`<a class="n" data-k="${s[0]}">${s[1]}</a>`).join("")+`<a class="n" href="app.html" style="margin-top:1rem">Member dashboard</a><a class="n" id="so">Sign out</a>`;
-$("#so").onclick=async()=>{await sb.auth.signOut({scope:"local"});location.replace("admin-login.html")};$("#mn").onclick=()=>$("#side").classList.toggle("open");show(ok[0][0])})();
-</script><script src="admin-ai.js"></script><script src="admin-push.js"></script></body></html>
+$("#so").onclick=async()=>{await sb.auth.signOut({scope:"local"});location.replace("admin-login.html")};$("#mn").onclick=()=>$("#side").classList.toggle("open");show(ok[0][0])});
+</script><script src="admin-ai.js"></script><script src="admin-push.js"></script><script src="admin-ui.js"></script></body></html>
